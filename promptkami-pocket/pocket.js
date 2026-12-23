@@ -139,7 +139,7 @@ function start(n){
   v.onpause=()=>{if(a===active){page.classList.add('paused');checkpoint()}};
   v.onended=()=>ended(a);v.onerror=fail;
   const update=t=>{seek.style.setProperty('--at',100*t/seek.max+'%');$('.progress small',page).textContent=time(t)+' / '+time(+seek.max)};
-  v.ontimeupdate=()=>{if(active===a&&!seeking){seek.value=v.currentTime;update(v.currentTime)}};
+  v.ontimeupdate=()=>{if(active===a&&!seeking){seek.value=v.currentTime;update(v.currentTime);page.classList.toggle('watching',v.currentTime>.25)}};
   seek.oninput=()=>{seeking=true;update(+seek.value)};seek.onchange=()=>{seeking=false;v.currentTime=+seek.value};
   v.onclick=()=>v.paused?play():v.pause();v.src=f.src;sound();play()
  }
