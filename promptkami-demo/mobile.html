@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptKami · 竖屏预览</title>
+<link rel="icon" href="mark.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;color:white;font:15px 'Segoe UI','Microsoft YaHei',sans-serif;background:radial-gradient(ellipse at 65% 46%,#3e2623,transparent 48%),radial-gradient(ellipse at 17% 20%,#251c24,transparent 43%),#0c0d11;min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:clamp(80px,10vw,200px);overflow:hidden}
+aside{width:295px;display:grid;gap:22px}
+b{font:800 25px 'Segoe UI',sans-serif;letter-spacing:-1px;display:flex;gap:7px;align-items:center}
+img{width:36px}small,p{font-size:14px;color:#b9b4bd;line-height:1.95;margin:0}h1{font-size:36px;margin:0 0 9px}
+a{color:#ff9274;text-decoration:none;font-size:14px}button{color:#c9c3c9;background:#ffffff0d;border:1px solid #ffffff1c;padding:12px 15px;border-radius:13px;cursor:pointer;font:inherit;text-align:left}button.active{color:#ffb294;background:#ff683810;border-color:#ff744958}span{display:grid;gap:10px;font-variant-numeric:tabular-nums}
+.device{transform-origin:0 0;position:relative;background:#111;border:7px solid #08090b;border-radius:66px;outline:2px solid #9996;box-shadow:0 0 0 4px #343236,0 0 0 5px #e9e4ee4a,0 30px 95px #000a;overflow:hidden}
+iframe{border:0;display:block;background:#101013}
+.device:before,.device:after{content:'';position:absolute;background:black;pointer-events:none;top:12px;left:50%;width:121px;height:35px;border-radius:22px;transform:translateX(-50%)}
+.device:after{top:auto;bottom:8px;width:134px;height:5px;background:#fffc}
+@media(max-width:850px){aside{display:none}}
+</style>
+<aside><b><img src="mark.svg" alt="">PromptKami</b>
+<div><h1>竖屏预览</h1><p>在屏幕里点开短剧，上下拖动或滚动切换，轻点画面暂停。按 Esc 返回。</p></div>
+<span><button class="active" data-size="440,956">大屏 · 440 × 956</button>
+<button data-size="390,844">标准屏 · 390 × 844</button>
+<button data-size="375,740">小屏 · 375 × 740</button></span>
+<a href="./">打开桌面版 ↗</a>
+<small>预览试玩 · 不会产生扣费</small></aside>
+<div class="area"><div class="device"><iframe title="PromptKami 竖屏" src="./" allow="autoplay"></iframe></div></div>
+<script src="mobile.js"></script></html>
