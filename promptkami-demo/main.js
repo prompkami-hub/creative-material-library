@@ -13,14 +13,16 @@ const clock=s=>[Math.floor(s/60),Math.floor(s%60)].map(i=>String(i).padStart(2,'
 const icon=(i,size=22,fill=false)=>`<svg viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" fill="${fill?'currentColor':'none'}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85"><path d="${paths[i]}"/></svg>`;
 const btn=(a,txt,cls='',label='')=>`<button type="button" data-do="${a}" class="${cls}" ${label?'aria-label="'+label+'"':''}>${txt}</button>`;
 const pill=(a,txt,on)=>btn(a,txt,'pill '+(on?'chosen':''));
-const photo=(f,big=false)=>`<img draggable="false" class="cover ${f.shape}" alt="" src="media/${f.id}.jpg" ${big?'fetchpriority="high"':'loading="lazy"'} style="--pos:${f.pos*100}%">`;
+const photo=(f,big=false)=>`<img draggable="false" class="cover ${f.shape}" alt="" src="${poster(f)}" ${big?'fetchpriority="high"':'loading="lazy"'} style="--pos:${f.pos*100}%">`;
 const episodes=f=>films.filter(x=>x.series===f.series);
 const meta=f=>f.tags.slice(0,2).map(genre).join(' · ');
 const ep=f=>f.series===95?tr('第 '+(f.id-94)+' 集','Ep. '+(f.id-94)):tr('单集','Short');
 let notice;
 function toast(t){clearTimeout(notice);const el=$('#msg');(sheet.open?sheet:document.body).append(el);el.textContent=t;el.classList.add('show');notice=setTimeout(()=>el.classList.remove('show'),1900)}
 let page='home',category='',shelf='saved',feature=0,offset=0,dialog='',player=null,video=null,queue=[],idx=0,muted=false,manual=false,backY=0;
-const specials=[95,103,74,104], titles=films.filter(f=>f.id!==96);
+let provider=-1;
+const specials=[95,103,74,104], titles=films.filter(f=>f.id!==96).sort((a,b)=>priority(a)-priority(b));
+function priority(f){if(f.id>=1000)return 1.5;const n=[95,44,128,103,39,74,129].indexOf(f.id);return n<0?100:n}
 const liked=f=>state.likes.includes(f.id),saved=f=>state.saved.includes(f.series),historyList=()=>Object.keys(state.watch).map(id).filter(Boolean).sort((a,b)=>state.watch[b.id].when-state.watch[a.id].when);
 function resume(f){
  const last=historyList().find(x=>x.series===f.series);
@@ -59,16 +61,18 @@ function card(f,mode=''){
  const history=state.watch[r.id],progress=history?.done?100:Math.min(100,prog(r)/r.d*100);
  const detail=mode==='history'?(history.done?tr('已看完','Finished'):tr('已看至 ','At ')+clock(history.at)):meta(f);
  const badge=f.series===95?tr('全2集','2 EP'):f.id===103||f.id===104?tr('新作','NEW'):'';
- return btn('open:'+r.id,`<div class="poster">${photo(f)}${badge?'<i class="badge">'+badge+'</i>':''}<span class="duration">${icon('play',10,true)}${f.series===95?ep(r):clock(f.d)}</span>${progress?'<div class="progress" style="width:'+progress+'%"></div>':''}</div><strong>${name(f)}</strong><small>${detail}</small>`,'card')
+ return btn('open:'+r.id,`<div class="poster">${photo(f)}${badge?'<i class="badge">'+badge+'</i>':''}<span class="duration">${icon('play',10,true)}${f.series===95?ep(r):clock(f.d)}</span>${progress?'<div class="progress" style="width:'+progress+'%"></div>':''}</div><strong>${esc(name(f))}</strong><small>${detail}</small>`,'card')
 }
 const grid=(items,mode)=>`<div class="grid">${items.map(f=>card(f,mode)).join('')}</div>`;
 const sec=(t,more='')=>`<div class="sectionTop"><h2>${t}</h2>${more}</div>`;
 function filterRow(){return `<div class="chips">${['',...genres].map(g=>pill('filter:'+g,g?genre(g):tr('全部','All'),category===g)).join('')}</div>`}
 function recommendations(){
- let items=ranked().filter(f=>!category?f.id!==specials[feature]:f.tags.includes(category));
+ const scope=provider<0?titles:titles.filter(f=>f.ch===provider);
+ const source='<div class="sources">'+[tr('全部','All'),...channels].map((v,i)=>btn('source:'+(i-1),v+' <span>'+(i?films.filter(f=>f.ch===i-1).length:films.length)+'</span>',provider===i-1?'picked':'')).join('')+'</div>';
+ let items=ranked().filter(f=>scope.includes(f)&&(!category?provider!==-1||f.id!==specials[feature]:f.tags.includes(category)));
  const cut=offset%items.length;items=items.slice(cut).concat(items.slice(0,cut));
- return sec(tr('为你推荐','For you'),items.length>3?btn('shuffle',icon('swap',17)+tr('换一换','Shuffle'),'subtle'):'')+filterRow()+grid(items.slice(0,6))+
- (!category?`<section class="collections">${sec(tr('精选片单','Collections'))}<div class="pairs">${[['奇幻',75,'异世界来信','Other worlds'],['恋爱',41,'心动时差','Near misses'],['喜剧',42,'笑一下就好','Little laughs']].map(([tag,n,c,e])=>btn('collection:'+tag,photo(id(n))+'<div><strong>'+tr(c,e)+'</strong><small>'+tr('共 '+titles.filter(f=>f.tags.includes(tag)).length+' 部',genre(tag))+'</small></div>'+icon('play',18,true),'pair')).join('')}</div></section>${sec(tr('更多好剧','More to watch'))}${grid(items.slice(6))}`:'')
+ return sec(tr('为你推荐','For you'),items.length>3?btn('shuffle',icon('swap',17)+tr('换一换','Shuffle'),'subtle'):'')+source+filterRow()+(items.length?grid(items.slice(0,6)):'<p class="foot">'+tr('该频道暂无此类作品','No matches on this channel')+'</p>')+
+ (!category&&provider<0?`<section class="collections">${sec(tr('精选片单','Collections'))}<div class="pairs">${[['奇幻',75,'异世界来信','Other worlds'],['恋爱',41,'心动时差','Near misses'],['喜剧',42,'笑一下就好','Little laughs']].map(([tag,n,c,e])=>btn('collection:'+tag,photo(id(n))+'<div><strong>'+tr(c,e)+'</strong><small>'+tr('共 '+titles.filter(f=>f.tags.includes(tag)).length+' 部',genre(tag))+'</small></div>'+icon('play',18,true),'pair')).join('')}</div></section>${sec(tr('更多好剧','More to watch'))}${grid(items.slice(6))}`:grid(items.slice(6)))
 }
 function library(){
  const list=shelf==='history'?historyList():state[shelf].map(id).filter(Boolean);
@@ -87,7 +91,7 @@ function profile(){
  ${row('sparkle',tr('同款提示词与订阅','Prompt packs & plans'),'plans')}
  ${row('language',tr('界面语言 · 简体中文','Language · English'),'lang')}
  ${row('reel',tr('自动连播','Autoplay next')+'<i class="switch '+(state.auto?'on':'')+'"></i>','auto')}
- <a class="row" href="https://www.youtube.com/@promptkamiAI" target="_blank" rel="noopener">${icon('play')} YouTube · @promptkamiAI${icon('right',18)}</a></div>
+ <a class="row" href="https://www.youtube.com/@promptkamiAI" target="_blank" rel="noopener">${icon('play')} YouTube · @promptkamiAI${icon('right',18)}</a><a class="row" href="https://www.youtube.com/@promptkami" target="_blank" rel="noopener">${icon('play')} YouTube · @promptkami${icon('right',18)}</a></div>
  <p class="foot">PromptKami · ${tr('AI 虚构短剧 · 预览版','AI fiction · Preview')}</p></section>`
 }
 function draw(){
@@ -111,6 +115,7 @@ function bindHero(){
 }
 function modal(type,title,body){
  const wasOpen=sheet.open;
+ if(!wasOpen&&tube){sheet.dataset.resume=tube.api?.getPlayerState?.()===1?'1':'0';if(tube.ready)tube.api.pauseVideo()}
  if(!wasOpen&&video){sheet.dataset.resume=video.paused?'0':'1';video.pause()}
  document.body.append($('#msg'));dialog=type;
  sheet.innerHTML='<div class="sheetHead"><h2>'+title+'</h2>'+btn('dismiss',icon('close'),'x',tr('关闭','Close'))+'</div>'+body;
@@ -119,14 +124,14 @@ function modal(type,title,body){
 function dismiss(restore=true){
  if(!sheet.open)return;
  document.body.append($('#msg'));sheet.close();sheet.replaceChildren();dialog='';if(!player)document.body.classList.remove('locked');
- if(restore&&video&&sheet.dataset.resume==='1')play();sheet.dataset.resume=''
+ if(restore&&sheet.dataset.resume==='1'&&!document.hidden){if(video)play();else if(tube?.ready)tube.api.playVideo()}sheet.dataset.resume=''
 }
 sheet.oncancel=e=>{e.preventDefault();dismiss()};
 sheet.onclick=e=>{if(e.target===sheet){let b=sheet.getBoundingClientRect();if(e.clientY<b.top||e.clientX<b.left||e.clientX>b.right||e.clientY>b.bottom)dismiss()}};
 function search(){
  modal('search',tr('搜索短剧','Search shows'),`<label class="input">${icon('find',19)}<input type="search" maxlength="50" placeholder="${tr('输入剧名、题材或故事关键词','Title, genre or keyword')}" autocomplete="off"></label><div id="results"></div>`);
  const field=$('#sheet input');
- function update(){const q=field.value.trim().toLowerCase();const results=titles.filter(f=>[f.zh,f.en,f.cn,f.us,...f.tags,...f.tags.map(genre)].join(' ').toLowerCase().includes(q));$('#results').innerHTML=results.length?grid(results):'<p class="foot">'+tr('没搜到，试试其他关键词','No results. Try a different keyword.')+'</p>'}
+ function update(){const q=field.value.trim().toLowerCase();const results=titles.filter(f=>[f.zh,f.en,f.cn,f.us,f.original,f.yt,channels[f.ch],...f.tags,...f.tags.map(genre)].join(' ').toLowerCase().includes(q));$('#results').innerHTML=results.length?grid(results):'<p class="foot">'+tr('没搜到，试试其他关键词','No results. Try a different keyword.')+'</p>'}
  field.oninput=update;update();field.focus()
 }
 function plans(){
@@ -144,7 +149,7 @@ function comments(){
 }
 function options(){
  const related=episodes(player);
- const line=f=>btn('jump:'+f.id,photo(f)+'<div><strong>'+name(f)+'</strong><small>'+ep(f)+' · '+clock(f.d)+'</small></div>'+icon('play',17,true),player.id===f.id?'ep now':'ep');
+ const line=f=>btn('jump:'+f.id,photo(f)+'<div><strong>'+esc(name(f))+'</strong><small>'+ep(f)+' · '+clock(f.d)+'</small></div>'+icon('play',17,true),player.id===f.id?'ep now':'ep');
  modal('playlist',tr('选集与片单','Episodes & queue'),'<div class="chips prefs">'+btn('auto',tr('自动连播','Autoplay next')+'<i class="switch '+(state.auto?'on':'')+'"></i>','option')+'</div>'+related.map(line).join('')+sec(tr('更多短剧','More to watch'))+queue.map(id).filter(f=>f.series!==player.series&&f.id!==96).map(line).join(''))
 }
 function saveTime(done=false){
@@ -156,12 +161,13 @@ function play(){
  const v=video;v.play().catch(err=>{if(v!==video||err.name==='AbortError')return;if(!v.muted&&err.name==='NotAllowedError'){muted=true;v.muted=true;buttons();v.play().catch(()=>view.classList.add('paused'))}else view.classList.add('paused')})
 }
 function buttons(){
+ if(tube)return tubeButtons();
  if(!player)return;
  const f=player,a=liked(f),b=saved(f);
  $('#sound').innerHTML=icon(muted?'mute':'speak');$('#sound').setAttribute('aria-label',muted?tr('打开声音','Sound on'):tr('静音','Mute'));
  $('#speed').textContent=state.rate+'×';
  $('#rail').innerHTML=btn('like',icon('heart',29,a)+tr(a?'已赞':'点赞',a?'Liked':'Like'),a?'red':'')+btn('save:'+f.series,icon('save',27,b)+tr(b?'已追':'追剧',b?'Saved':'Save'),b?'red':'')+btn('comments',icon('comment',27)+tr('评论','Talk'))+btn('share',icon('share',26)+tr('分享','Share'));
- $('#filmInfo').innerHTML='<h2>'+name(f)+'</h2><small>'+meta(f)+' · '+(f.series===95?ep(f)+' / 2':tr('短片','Short'))+' · '+tr('AI 创作','AI fiction')+'</small>';
+ $('#filmInfo').innerHTML='<h2>'+esc(name(f))+'</h2><small>'+meta(f)+' · '+(f.series===95?ep(f)+' / 2':tr('短片','Short'))+' · '+tr('AI 创作','AI fiction')+'</small>';
  $('#menu').innerHTML=btn('playlist',icon('list',19)+tr('选集','Queue'))+btn('plans',icon('sparkle',19)+tr('同款创作','Create'))+btn('clean',icon('full',18)+tr('清屏','Focus'))
 }
 function openFilm(n,list=ranked().flatMap(x=>episodes(x).map(f=>f.id))){
@@ -170,9 +176,10 @@ function openFilm(n,list=ranked().flatMap(x=>episodes(x).map(f=>f.id))){
  queue=list;showFilm(n)
 }
 function showFilm(n,dir=0,replay=false){
- if(video){saveTime();video.pause();video.removeAttribute('src');video.load()}
+ stopTube();if(video){saveTime();const old=video;video=null;old.pause();old.removeAttribute('src');old.load()}
  player=id(n);idx=queue.indexOf(player.id);if(idx<0){queue.unshift(player.id);idx=0}
  const f=player;history.replaceState({watch:true},'',location.pathname+'?watch='+f.id);
+ if(f.yt)return showTube(f,dir);
  const clean=view.classList.contains('clean');
  view.className='loading paused'+(clean?' clean':'');
  view.innerHTML=`<div class="atmos" style="background-image:url(media/${f.id}.jpg)"></div><div class="stage" style="--enter:${dir*20}%">
@@ -209,13 +216,13 @@ function step(d){
 }
 function exit(){
  if(!player)return;if(sheet.open)dismiss(false);
- saveTime();const v=video;video=null;player=null;v.pause();v.removeAttribute('src');v.load();
+ stopTube();saveTime();const v=video;video=null;player=null;if(v){v.pause();v.removeAttribute('src');v.load()}
  view.replaceChildren();view.hidden=true;view.className='';document.body.classList.remove('locked','watching');draw();scrollTo(0,backY)
 }
 window.onpopstate=()=>{if(player)exit();else if(history.state?.watch&&id(new URLSearchParams(location.search).get('watch')))openFilm(+new URLSearchParams(location.search).get('watch'))};
-function bindSwipe(){
- const screen=$('.screen'),stage=$('.stage');let first,skip=false;
- screen.onpointerdown=e=>{if(!e.isPrimary)return;ignoreTap=0;screen.setPointerCapture(e.pointerId);skip=false;first=[e.clientX,e.clientY,performance.now()]};
+function bindSwipe(screen=$('.screen')){
+ const stage=$('.stage');let first,skip=false;
+ screen.onpointerdown=e=>{if(!e.isPrimary)return;ignoreTap=0;(e.target.closest('button')||screen).setPointerCapture(e.pointerId);skip=false;first=[e.clientX,e.clientY,performance.now()]};
  screen.onpointermove=e=>{if(!first)return;const dy=e.clientY-first[1];if(Math.abs(dy)>12){skip=true;stage.style.transform='translateY('+dy*.42+'px)'}};
  screen.onpointercancel=()=>{first=null;stage.style.transform=''};
  screen.onpointerup=e=>{if(!first)return;const dy=e.clientY-first[1],dx=e.clientX-first[0],dt=performance.now()-first[2];first=null;stage.style.transform='';
@@ -223,19 +230,20 @@ function bindSwipe(){
 }
 let ignoreTap=0,wheel=0;
 view.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>25&&Date.now()-wheel>680){wheel=Date.now();step(Math.sign(e.deltaY))}},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&video){saveTime();video.pause()}});
-window.addEventListener('pagehide',()=>saveTime());
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&tube?.ready){checkpoint();tube.api.pauseVideo()}if(document.hidden&&video){saveTime();video.pause()}});
+window.addEventListener('pagehide',()=>tube?checkpoint():saveTime());
 function toggleList(key,n){
  let a=state[key],i=a.indexOf(+n);if(i===-1)a.unshift(+n);else a.splice(i,1);store();return i===-1
 }
-async function action(raw){
+async function action(raw,fromHero=false){
+ if(tube&&Date.now()<ignoreTap&&['like','save','comments','share','plans','playlist'].includes(raw.split(':')[0]))return;
  const [a,b]=raw.split(':');const num=+b;
  switch(a){
  case 'lang':state.lang=tr('en','zh');store();draw();break;
  case 'home':case 'profile':case 'shelf':case 'history':
-   if(sheet.open)dismiss();if(a==='home'){category='';offset=0}if(b||a==='history')shelf=b||'history';else if(a==='shelf')shelf='saved';go(a==='history'?'shelf':a);break;
+   if(sheet.open)dismiss();if(a==='home'){category='';provider=-1;offset=0}if(b||a==='history')shelf=b||'history';else if(a==='shelf')shelf='saved';go(a==='history'?'shelf':a);break;
  case 'feed':openFilm(ranked()[0].id);break;
- case 'open':openFilm(num);break;
+ case 'open':if(page==='home'&&!sheet.open&&(provider>=0||category)&&!fromHero)openFilm(num,ranked().filter(f=>(provider<0||f.ch===provider)&&(!category||f.tags.includes(category))).flatMap(x=>episodes(x).map(z=>z.id)));else openFilm(num);break;
  case 'jump':dismiss(false);showFilm(num);break;
  case 'leave':if(history.state?.watch){exit();history.back()}else exit();break;
  case 'save':{
@@ -246,6 +254,7 @@ async function action(raw){
  case 'feature':changeFeature(num);break;
  case 'collection':{const c=titles.filter(x=>x.tags.includes(b)).flatMap(f=>episodes(f).map(x=>x.id));openFilm(c[0],c);break}
  case 'shuffle':offset+=3;$('#discover').innerHTML=recommendations();break;
+ case 'source':provider=num;offset=0;category='';$('#discover').innerHTML=recommendations();break;
  case 'filter':category=b;offset=0;$('#discover').innerHTML=recommendations();$('.chosen').scrollIntoView({block:'nearest',inline:'nearest'});break;
  case 'dismiss':dismiss();break;
  case 'pref':state.prefs=state.prefs.includes(b)?state.prefs.filter(x=>x!==b):state.prefs.concat(b);store();$('.prefs').innerHTML=prefChips();break;
@@ -259,10 +268,10 @@ async function action(raw){
  case 'clean':view.classList.toggle('clean');break;
  case 'previous':step(-1);break;
  case 'next':step(1);break;
- case 'sound':video.muted=muted=!muted;buttons();break;
+ case 'sound':if(tube){if(tube.ready){if(tube.api.isMuted())tube.api.unMute();else tube.api.mute()}break}video.muted=muted=!muted;buttons();break;
  case 'speed':modal('speed',tr('播放速度','Playback speed'),'<div class="chips prefs">'+[.75,1,1.25,1.5,2].map(x=>pill('rate:'+x,x+'×',x===state.rate)).join('')+'</div>');break;
  case 'rate':state.rate=num;video.playbackRate=num;store();buttons();dismiss();break;
- case 'toggle':if(Date.now()<ignoreTap)return;if(video.error)video.load();if(video.paused)play();else video.pause();break;
+ case 'toggle':if(tube){if(tube.ready){if(tube.api.getPlayerState()===1)tube.api.pauseVideo();else tube.api.playVideo()}break}if(Date.now()<ignoreTap)return;if(video.error)video.load();if(video.paused)play();else video.pause();break;
  case 'share':{
    const url=location.origin+location.pathname+'?watch='+player.id;
    const label=tr('分享这部短剧','Share this film');
@@ -270,7 +279,7 @@ async function action(raw){
  case 'copy':{const el=$('.sharelink');try{await navigator.clipboard.writeText(el.textContent)}catch{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r);if(!document.execCommand('copy'))return toast(tr('请长按链接复制','Long press to copy'))}dismiss();toast(tr('已复制','Copied'));break}
  }
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)action(b.dataset.do)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-do]');if(b)action(b.dataset.do,!!b.closest("#hero"))});
 document.addEventListener('keydown',e=>{if(sheet.open||!player||e.target.matches('input,textarea'))return;
  const a={Escape:'leave',ArrowUp:'previous',ArrowDown:'next',' ':'toggle',m:'sound'}[e.key];if(a){e.preventDefault();action(a)}
 });

@@ -154,3 +154,24 @@ dialog p{color:#c9c6cc;font-size:14px;margin-bottom:17px;overflow-wrap:anywhere}
 @media(max-width:780px){.chips:not(.prefs) .pill{min-height:37px;padding-inline:14px}#heroPic img[src$="/104.jpg"]{object-position:50% 45%}.cta .primary{min-height:46px}}
 
 .stage video{animation:slide .2s ease-out}
+.sources{display:flex;align-items:center;gap:clamp(9px,3.3vw,24px);margin:-3px 0 13px;overflow:auto;scrollbar-width:none}
+.sources button{white-space:nowrap;flex:none;min-height:38px;font-size:clamp(12px,3.25vw,15px);color:#b3afb8;gap:5px;position:relative}
+.sources button span{font-size:11px;font-variant-numeric:tabular-nums;color:#928d9a}
+.sources .picked,.sources .picked span{color:#fff;font-weight:650}
+.sources .picked:after{content:"";position:absolute;height:3px;border-radius:4px;bottom:0;width:18px;background:var(--red)}
+.poster img.tube{transform:scale(1.28);transform-origin:center}
+.youtube .stage{display:flex;flex-direction:column;padding:var(--tt) 0 var(--bt);background:#101014}
+.ytHead,.ytTitle,#tubeActions{display:flex;align-items:center}
+.ytHead{flex:none;height:49px;padding:0 4px}
+.ytHead button{width:44px;height:44px}.ytHead .prev,.ytHead .next{transform:rotate(90deg)}
+.ytHead a{margin-right:auto;min-height:42px;font-size:13px;color:#e7e4ea}
+.movie{flex:1;min-height:200px;width:100%;display:grid;place-items:center;background:#000;overflow:hidden}
+.movie iframe{width:100%;height:100%;border:0;display:block;min-height:200px}
+.ytError{text-align:center;padding:18px}.ytError strong,.ytError a{display:block;margin-bottom:15px}.ytError a{color:#ff9986}.ytError button{padding:10px 21px;border-radius:25px;background:#fff2;margin:3px}
+.swipeZone{flex:none;touch-action:none;background:linear-gradient(#19191f,#101014);padding:9px 12px 7px}
+.grab{height:4px;background:#ffffff46;width:36px;border-radius:6px;margin:0 auto 7px}
+.ytTitle{justify-content:space-between;gap:10px;margin:0 4px 6px;min-height:32px}
+.ytTitle h2{font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ytTitle small{white-space:nowrap;color:#bcb6c0;font-size:12px}
+#tubeActions{justify-content:space-between;gap:3px}#tubeActions button{flex:1;flex-direction:column;gap:4px;font-size:11px;min-height:54px;touch-action:none}
+@media(max-height:510px) and (orientation:landscape){.youtube .stage{display:grid;grid-template-columns:1fr 185px;grid-template-rows:44px 1fr}.movie{grid-row:1/3}.ytHead{grid-column:2;grid-row:1}.ytHead a{font-size:0}.ytHead a:after{content:"YT ↗";font-size:12px}.ytTitle{display:block}#tubeActions{display:grid;grid-template-columns:repeat(3,1fr)}}
