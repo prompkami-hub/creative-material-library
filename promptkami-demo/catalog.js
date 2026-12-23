@@ -2,8 +2,8 @@ const genres=['都市','古装','奇幻','喜剧','恋爱','动作'];
 const genEN=['Modern','Period','Fantasy','Comedy','Romance','Action'];
 // per-film edit titles. Each source remains attached to its original BB asset ID.
 const films=[
- [95,'天定相逢','Fated to Meet Again','古装 奇幻 恋爱','她假死逃了凡间的婚，却在天庭撞见了前夫。','She faked her death to escape her marriage. In heaven, the crown prince looks very familiar.',59.6,'',.33],
- [96,'天定相逢','Fated to Meet Again','古装 奇幻 恋爱','新欢、旧爱，还有那位故人，竟在此刻碰了面。','A new suitor catches her just as the old one comes back on his knees.',66.17,'',.35],
+ [95,'天定相逢','Fated to Meet Again','古装 奇幻 恋爱','她假死逃了凡间的婚，却在天庭撞见了前夫。','She faked her death to escape her marriage. In heaven, the crown prince looks very familiar.',58.002,'',.33],
+ [96,'天定相逢','Fated to Meet Again','古装 奇幻 恋爱','新欢、旧爱，还有那位故人，竟在此刻碰了面。','A new suitor catches her just as the old one comes back on his knees.',64.179,'',.35],
  [103,'我的小狗变成人','My Puppy Turned Human','都市 奇幻 喜剧','小狗突然变成了银发少年，偏偏男朋友带着新项圈来敲门。','The puppy is suddenly human. Her boyfriend is at the door with a brand-new collar.',133.77,'',.36],
  [74,'自拍成魔','Through the Mirror','奇幻 动作','镜头前一个手势，日常自拍瞬间切换成暗夜战场。','A single gesture turns a mirror selfie into a dark fantasy.',13.2,'',.39],
  [104,'假装被催眠','Under His Spell','都市 恋爱','他用一块怀表把她推向别人，先心动的却是自己。','He tried to hypnotize her into loving someone else. Why can’t he look away?',140.4,'',.34],

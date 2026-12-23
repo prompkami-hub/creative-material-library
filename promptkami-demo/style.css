@@ -72,7 +72,7 @@ html[lang=en] h1{white-space:normal;font:600 clamp(38px,4.4vw,76px)/1.06 Georgia
 body.locked{overflow:hidden}body.watching :is(header,nav,main){visibility:hidden}
 #viewer{position:fixed;inset:0;z-index:8;background:#08080a;display:flex;justify-content:center;overflow:hidden;isolation:isolate;touch-action:none}
 .atmos{position:absolute;inset:-100px;background-size:cover;background-position:center;filter:blur(72px);opacity:.28;z-index:-1}
-.stage{width:100%;max-width:min(100vw,61dvh);height:100%;position:relative;background:#070708;overflow:hidden;animation:slide .2s ease-out;transition:transform .13s}
+.stage{width:100%;max-width:min(100vw,61dvh);height:100%;position:relative;background:#070708;overflow:hidden;transition:transform .13s}
 @keyframes slide{from{transform:translateY(var(--enter));opacity:.6}}
 video,.screen{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:none}
 .screen{background:linear-gradient(#0009,transparent 15%,transparent 68%,#000c 94%);border:0;outline-offset:-3px}.screen:active{opacity:1}
@@ -152,3 +152,5 @@ dialog p{color:#c9c6cc;font-size:14px;margin-bottom:17px;overflow-wrap:anywhere}
 #heroPic img[src$="/104.jpg"]{transform:scale(1.12);transform-origin:50% 18%}
 .watching #msg{bottom:auto;top:calc(66px + var(--tt));font-size:13px}
 @media(max-width:780px){.chips:not(.prefs) .pill{min-height:37px;padding-inline:14px}#heroPic img[src$="/104.jpg"]{object-position:50% 45%}.cta .primary{min-height:46px}}
+
+.stage video{animation:slide .2s ease-out}

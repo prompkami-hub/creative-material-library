@@ -189,13 +189,13 @@ function showFilm(n,dir=0,replay=false){
  v.onloadedmetadata=()=>{if(video!==v)return;seek.max=v.duration;$('#end').textContent=clock(v.duration);if(pos>1&&pos<v.duration-1.5)v.currentTime=pos;v.playbackRate=state.rate};
  v.onplaying=()=>{if(v===video){view.classList.remove('loading','paused');played=true}};
  v.onwaiting=()=>{if(v===video)view.classList.add('loading')};
- v.onseeked=()=>{if(v!==video)return;view.classList.remove('loading');if(!v.paused&&state.auto&&v.duration-v.currentTime<1.85&&idx<queue.length-1&&!sheet.open&&!document.hidden){v.dataset.finished='1';step(1)}};
+ v.onseeked=()=>{if(v!==video)return;view.classList.remove('loading');if(!v.paused&&state.auto&&f.series!==95&&v.duration-v.currentTime<1.85&&idx<queue.length-1&&!sheet.open&&!document.hidden){v.dataset.finished='1';step(1)}};
  v.onpause=()=>{if(v===video){view.classList.add('paused');view.classList.remove('loading');saveTime()}};
  v.onerror=()=>{if(v===video){view.classList.remove('loading');toast(tr('载入失败，点击重试','Load failed. Tap to retry.'))}};
  function bar(t){seek.value=t;seek.style.setProperty('--fill',100*t/Number(seek.max)+'%');$('#now').textContent=clock(t)}
  v.ontimeupdate=()=>{if(video!==v||seeking)return;bar(v.currentTime);
  // The source exports finish with two seconds of branding. Only skip this tail during autoplay.
- if(played&&!v.paused&&!v.seeking&&state.auto&&!sheet.open&&!document.hidden&&idx<queue.length-1&&v.duration-v.currentTime<=1.85){v.dataset.finished='1';step(1);return}
+ if(played&&!v.paused&&!v.seeking&&state.auto&&!sheet.open&&!document.hidden&&idx<queue.length-1&&f.series!==95&&v.duration-v.currentTime<=1.85){v.dataset.finished='1';step(1);return}
  if(played&&Date.now()-last>1400){last=Date.now();saveTime()}};
  seek.oninput=()=>{seeking=true;bar(Number(seek.value))};seek.onchange=()=>{seeking=false;v.currentTime=Number(seek.value)};
  v.onended=()=>{if(v!==video)return;view.classList.remove('loading');saveTime(true);if(state.auto&&!sheet.open&&!document.hidden&&idx<queue.length-1)step(1);else view.classList.add('paused')};
@@ -237,7 +237,7 @@ async function action(raw){
  case 'feed':openFilm(ranked()[0].id);break;
  case 'open':openFilm(num);break;
  case 'jump':dismiss(false);showFilm(num);break;
- case 'leave':if(history.state?.watch)history.back();else exit();break;
+ case 'leave':if(history.state?.watch){exit();history.back()}else exit();break;
  case 'save':{
   const yes=toggleList('saved',num);if(player)buttons();else {draw()}
   toast(yes?tr('已加入追剧','Saved to your library'):tr('已取消追剧','Removed from library'));break}
