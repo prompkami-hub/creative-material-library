@@ -57,7 +57,7 @@ const streams=[[44,"i06_UJ_jdIs",12,0,"The Lone Wolf Still Calls to Ask If You'r
 [48,"ctq6i4N5Di8",22,1,"She Cannot Sleep Worried He Will Leave Her — Then She Asked One Question","睡前一问","Before We Sleep",["都市","恋爱"]],
 [47,"Gge8OY5eJy8",52,1,"He Fastened Her Seatbelt Way Too Fast — Then She Asked Who Is He","安全带疑云","Buckle Up",["都市","恋爱","喜剧"]],
 [46,"FT5_gike9x8",16,1,"Her Birthday Wish Was for Her Boyfriend — Then His Face Said Everything","生日愿望","Her Birthday Wish",["都市","喜剧"]],
-[45,"A-LQhTcHm0o",41,1,"His Classmate Says One Cup Holds the Pacific Ocean — Then the News Came On","杯中太平洋","Pacific in a Cup",["都市","喜剧"]],
+[45,"21tghl6IcLs",43,0,"A Classroom Joke Takes a Very Strange Turn #Shorts","杯中太平洋","Pacific in a Cup",["都市","喜剧"]],
 [183,"0B04Cqnr4EM",623,1,"Firing a Snowman at 1300°C — Immortal for a Thousand Years! ❄️🔥","千年不化的雪人","A Snowman in Porcelain",["创意"]],
 [184,"dxw_QUKdCE8",98,1,"One Slash, No Escape ⚡ Raiden Shogun's Musou no Hitotachi | Genshin Fan Animation","无想的一刀","One Decisive Slash",["奇幻","动作"]],
 [185,"zS2D6Cmv1AE",177,1,"Stranded with 40 School Beauties — and I Just Activated the 'More Kids, More Blessings' System 😂 | A","荒岛求生","Stranded",["奇幻","动作"]],
