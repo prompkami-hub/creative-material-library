@@ -6,7 +6,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  workflows: write
 jobs:
   rename:
     runs-on: ubuntu-latest
@@ -20,7 +19,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mv -f creative-material-library.html index.html
+          git mv -f creative-material-library.html index.html
           rm -f .github/workflows/rename-library.yml
           git add -A
           git commit -m "Update index.html to 74-item creative material library"
