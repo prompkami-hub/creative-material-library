@@ -1,0 +1,27 @@
+name: Rename uploaded library
+on:
+  push:
+    paths:
+      - '.github/workflows/rename-library.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  workflows: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename to index.html and self-delete
+        run: |
+          if [ ! -f creative-material-library.html ]; then
+            echo "creative-material-library.html not present"
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv -f creative-material-library.html index.html
+          rm -f .github/workflows/rename-library.yml
+          git add -A
+          git commit -m "Update index.html to 74-item creative material library"
+          git push
