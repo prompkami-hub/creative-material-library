@@ -1,0 +1,17 @@
+name: Sync rename to index
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename and self-delete
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f creative-material-library.html index.html
+          git rm -f .github/workflows/sync-rename.yml
+          git commit -m "Sync creative material library to 88 items"
+          git push
