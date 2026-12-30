@@ -1,0 +1,30 @@
+.bg{background:linear-gradient(180deg,#0d1e30a6 0%,#0b192bcc 45%,#1b2838 94%),url(banner-chain-lightning.jpg) center top / cover no-repeat;filter:blur(32px);image-rendering:auto;height:920px;max-width:100%}
+header{position:relative;z-index:1}
+.toolbar{margin-bottom:0}
+.keyart,.capsule{display:block;position:relative;width:100%;overflow:hidden;cursor:zoom-in;background:#0a1321}
+.keyart{aspect-ratio:2.83;box-shadow:0 8px 26px #050c183b;margin:0 0 15px}
+.keyart img,.capsule img{height:100%;width:100%;object-fit:cover;object-position:50% 21%}
+.capsule{aspect-ratio:1839/855}
+.keyart:hover,.capsule:hover{filter:brightness(1.045)}
+.keyart:focus-visible,.capsule:focus-visible{outline:2px solid white;outline-offset:2px}
+.keyart:after,.capsule:after{content:"⤢";position:absolute;right:7px;bottom:7px;color:white;font:20px/26px Arial;background:#09131eb8;width:26px;border-radius:2px;opacity:0}
+.keyart:hover:after,.capsule:hover:after,.keyart:focus-visible:after,.capsule:focus-visible:after{opacity:1}
+.crumb{font-size:11px}
+.heading{margin-bottom:11px}
+.banner{background:#091321;image-rendering:auto;overflow:hidden;isolation:isolate;position:relative}
+.banner:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#091321 0% 52%,#09132100 74%),url(cover-five-shells.jpg) -196% 6%/126% auto no-repeat;z-index:-1}
+.banner p,.banner h2{text-shadow:0 2px 6px #04121c}
+.strip button img{aspect-ratio:16/9;object-fit:cover}
+@media(max-width:760px){
+ .keyart{aspect-ratio:1817/866;margin-bottom:13px}
+ .summary{display:flow-root}
+ .capsule{width:48%;float:right;margin:2px 0 8px 12px}
+ .heading{margin-bottom:9px}
+ .banner:before{background:linear-gradient(90deg,#091321 0% 56%,#09132100 76%),url(cover-five-shells.jpg) -118% 3%/144% auto no-repeat}
+ .crumb{font-size:11px}
+ .banner h2{font-size:clamp(17px,5vw,22px)}
+ .banner p{font-size:12px}
+ .banner em{font-size:9px;letter-spacing:1px}
+}
+
+.strip button:first-child img{object-position:left center}
