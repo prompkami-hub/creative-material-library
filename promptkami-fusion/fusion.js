@@ -34,7 +34,7 @@ const thumb=(d,i)=>d.img?media+'media/'+d.e[i][2]+'.jpg':'https://i.ytimg.com/vi
 const time=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const ep=(d,i)=>d.e.length===1?t('single'):L('第 '+(i+1)+' 集','Ep. '+(i+1),(i+1)+' 話',(i+1)+' 화','Ep. '+(i+1))+' / '+d.e.length;
 const chip=(d)=>d.e.length===1?t('single'):L('全 '+d.e.length+' 集',d.e.length+' eps',d.e.length+' 話',d.e.length+' 화',d.e.length+' eps');
-const locked=i=>i>=2;
+const locked=(i,d=active?.d)=>!d?.source&&i>=2;
 let indexByBB={},dict={},active,cat=-1,watchList,muted=true,tab='watch',lib='history',prevTab='',filter=-1,autoTimer,hintTimer,toastTimer,apiPromise,returnPlay=false,direct=false;
 function build(rows){
  const map=new Map(rows.map(r=>[r[0],r]));
@@ -51,15 +51,19 @@ function build(rows){
   for(const a of films.filter(x=>x.series===f.series&&!map.has(x.id))){indexByBB[a.id]=[d,d.e.length];d.e.push(['','PromptKami',a.id,a.d,null,a.id===95||a.id===96?'https://promptkami.com/videos/premium0'+a.id+'.mp4':media+'media/'+a.id+'.mp4'])}
   series.push(d)
  }
- const order=['pk95','coupleB','mbtiLove','pk103','hiddenHeiress','pk74','rivalCoach','pk104','ancientRomanceAI'];
+ series.push(...channelShows);
+ const order=['pk95','coupleB','mbtiLove','pk103','yt_jToXAKe5Igw','yt_Ojt7s4Y0EkE','hiddenHeiress','pk74','rivalCoach','pk104','ancientRomanceAI'];
  const rank=d=>order.includes(d.k)?order.indexOf(d.k):d.k.startsWith('bb')?9:10;
  series.sort((a,b)=>rank(a)-rank(b));watchList=series;
 }
 const chosen=new Map();
-const rec=d=>pref.history[d.k],last=d=>Math.min(chosen.get(d.k)??rec(d)?.ep??0,1,d.e.length-1);
+const rec=d=>pref.history[d.k],last=d=>Math.min(chosen.get(d.k)??rec(d)?.ep??0,d.source?d.e.length-1:1,d.e.length-1);
 function toast(msg){let el=$('#toast');(sheet.open?sheet:document.body).append(el);el.textContent=msg;el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),1800)}
 function url(d,i){return location.origin+location.pathname+'?watch='+encodeURIComponent(d.e[i][2]||d.k)+'&ep='+(i+1)+'&lang='+langs[lang]}
-function syncURL(){if(active)history.replaceState(null,'',url(active.d,active.i))}
+function syncURL(){
+ if(tab==='explore'&&sourceId)history.replaceState(null,'',sourceURL());
+ else if(active)history.replaceState(null,'',url(active.d,active.i))
+}
 function renderTabs(){
  document.documentElement.lang=langs[lang];
  tabs.innerHTML=['explore','watch','saved','me'].map((k,i)=>b(k,ico(['reel','play','save','user'][i],21,k===tab&&i===1)+'<span>'+t(k)+'</span>',t(k),k===tab?'active':'')).join('')
@@ -75,7 +79,7 @@ function head(){
  const sel=$('#top .sel');if(sel)sel.parentElement.scrollLeft=Math.max(0,sel.offsetLeft-sel.parentElement.clientWidth/2+sel.clientWidth/2);
  const title=item[4]?.[0]?esc(L(...item[4])):'';
  panel.innerHTML='<div class="info">'+b('episodes','<strong>'+name(d)+ico('right',15)+'</strong><small>'+ep(d,i)+(title?' · '+title:'')+'</small>','','title')+'<div class="tools">'+actionRow()+'</div></div>'+
- (locked(i)?b('plans',ico('lock',17)+t('unlock'),'','unlock'):'<div class="ctrl">'+ib('toggle','play',t('play'))+'<input aria-label="Seek" type="range" min="0" max="'+(item[3]||100)+'" step=".05" value="0"><small>0:00</small>'+ib('audio',muted?'mute':'speak',t('sound'))+ib('episodes','list',t('episodes'))+'</div>')+
+ (item[7]?originalLink(item):locked(i)?b('plans',ico('lock',17)+t('unlock'),'','unlock'):'<div class="ctrl">'+ib('toggle','play',t('play'))+'<input aria-label="Seek" type="range" min="0" max="'+(item[3]||100)+'" step=".05" value="0"><small>0:00</small>'+ib('audio',muted?'mute':'speak',t('sound'))+ib('episodes','list',t('episodes'))+'</div>')+
  '<div id="guide"></div>';
  renderDesk();
 }
@@ -84,14 +88,14 @@ const desktop=matchMedia('(min-width:900px)'),desk=$('#desk');
 // Both layouts use the same episode order, access rules and selection action.
 function episodeButtons(d,i,wide=false){
  return d.e.map((_,j)=>{
-  const paid=locked(j),current=i===j,price=paid?ico('lock',13)+' $0.99':t('free');
+  const paid=locked(j,d),current=i===j,price=d.source?(d.e[j][7]?sourceStatus(d.e[j]):'YouTube'):paid?ico('lock',13)+' $0.99':t('free');
   if(!wide)return b('ep:'+j,'<b>'+(j+1)+'</b>'+price,ep(d,j),current?'now':'');
-  const title=ep(d,j)+' · '+(paid?t('unlock'):t('free'));
+  const title=ep(d,j)+' · '+(paid?t('unlock'):price);
   const label=d.e.length<=2?ep(d,j).split(' / ')[0]:j+1;
   return '<button data-a="ep:'+j+'" aria-label="'+esc(title)+'" title="'+esc(title)+'"'+
    (current?' aria-current="step"':'')+'>'+
    (current&&!paid?ico('play',12,true):'')+'<b>'+label+'</b>'+
-   (paid?ico('lock',12):'<span>'+t('free')+'</span>')+'</button>'
+   (paid?ico('lock',12):'<span>'+price+'</span>')+'</button>'
  }).join('')
 }
 
@@ -112,10 +116,11 @@ function renderDesk(){
  const recommendations=watchList.slice(start).concat(watchList.slice(0,start-1)).slice(0,3);
  desk.dataset.id=d.k;
  desk.innerHTML='<div class="dbtn">'+logo+ib('prev','up',t('prev'))+ib('next','down',t('next'))+'</div>'+
-  '<h1>'+name(d)+'</h1><p>'+story(d)+'</p>'+
+  (d.source?b('source:'+d.source,esc(channelSources[d.source].name)+ico('right',15),'','source-credit'):'')+
+  '<h1>'+name(d)+'</h1><p>'+(d.source?esc(d.e[i][4][0]):story(d))+'</p>'+
   '<section class="picker"><h2>'+t('episodes')+' <small>'+chip(d)+'</small></h2>'+
   '<div class="desk-list'+(d.e.length<=2?' short':'')+'" role="group" aria-label="'+t('episodes')+'">'+
-  episodeButtons(d,i,true)+'</div>'+(d.e.length>2?'<small class="terms">'+t('lock')+'</small>':'')+'</section>'+
+  episodeButtons(d,i,true)+'</div>'+(locked(2,d)&&d.e.length>2?'<small class="terms">'+t('lock')+'</small>':'')+'</section>'+
   (recommendations.length?'<section class="related"><h2>'+t('more')+b('explore',t('explore')+ico('right',15))+'</h2>'+
   '<div class="dgrid">'+recommendations.map(x=>card(x)).join('')+'</div></section>':'');
  for(const btn of desk.querySelectorAll('.dbtn button'))btn.title=btn.getAttribute('aria-label');
@@ -137,8 +142,8 @@ function updateGuide(){
  let a=active;if(!a)return;
  const el=$('#guide');if(!el)return;
  if(a.status==='tap'){el.innerHTML=b('toggle',ico('play',14,true)+t('tapPlay'),'','tapplay');return}
- if(!pref.seen){el.innerHTML=ico('swap',14)+t('hint');clearTimeout(hintTimer);hintTimer=setTimeout(()=>{pref.seen=true;save();updateGuide()},4800);return}
- el.innerHTML=(!a.item[0]||locked(a.i))?'<span>PromptKami · '+t(cats[a.d.cat])+'</span>':'<a href="https://www.youtube.com/watch?v='+a.item[0]+'" target="_blank" rel="noopener">YouTube · '+esc(a.item[1])+' ↗</a>'+b('direct',t(direct?'swipe':'original'));
+ if(!pref.seen&&!a.d.source){el.innerHTML=ico('swap',14)+t('hint');clearTimeout(hintTimer);hintTimer=setTimeout(()=>{pref.seen=true;save();updateGuide()},4800);return}
+ el.innerHTML=(!a.item[0]||locked(a.i))?'<span>PromptKami · '+t(cats[a.d.cat])+'</span>':'<a href="https://www.youtube.com/watch?v='+a.item[0]+'" target="_blank" rel="noopener">YouTube · '+esc(a.item[1])+' ↗</a>'+(a.d.source?b('source:'+a.d.source,esc(channelSources[a.d.source].name)):'')+(a.item[7]?'':b('direct',t(direct?'swipe':'original')));
 }
 
 function getAPI(){
@@ -225,7 +230,7 @@ function finish(a){
 }
 function fail(a){
  if(a!==active||a.failed)return;status(a);a.failed=true;a.wants=false;clearTimeout(a.check);clearInterval(a.timer);a.v?.pause();direct=false;clearTimeout(a.timeout);a.y?.destroy?.();a.y=null;screenBox.className='failed';
- screenBox.innerHTML='<div>'+t('failed')+'<br>'+b('retry',t('retry'))+b('next',t('next'))+'</div>'
+ screenBox.innerHTML='<div>'+t('failed')+'<br>'+(a.d.source?originalLink(a.item):'')+b('retry',t('retry'))+b('next',t('next'))+'</div>'
 }
 function started(a){
  if(active!==a||a.failed)return;
@@ -285,8 +290,8 @@ function loadPlayer(a,player){
 function show(d,i=last(d),keep=false){
  clearDrag();
  if(!d||!d.e[i])return;
- if(!locked(i))chosen.set(d.k,i);
- const reuse=!keep&&!direct&&!locked(i)&&d.e[i][0]&&active?.ready&&active.y&&!active.failed&&allowed(active)&&active.item[0]!==d.e[i][0];
+ if(!locked(i,d))chosen.set(d.k,i);
+ const reuse=!keep&&!direct&&!locked(i,d)&&!d.e[i][7]&&d.e[i][0]&&active?.ready&&active.y&&!active.failed&&allowed(active)&&active.item[0]!==d.e[i][0];
  const player=release(reuse);if(!keep)direct=false;
  if(!watchList.includes(d)){watchList=series;cat=-1}
  const item=d.e[i],a=active={d,i,item};
@@ -295,7 +300,8 @@ function show(d,i=last(d),keep=false){
  screenBox.style.backgroundImage='url("'+thumb(d,i)+'")';
  $('#wash').style.backgroundImage='url("'+thumb(d,i)+'")';
  syncURL();head();updateGuide();
- if(locked(i)){
+ if(item[7])externalNotice(a);
+ else if(locked(i,d)){
   screenBox.className='locked';screenBox.innerHTML='<div class="gate">'+ico('lock',26)+'<h2>'+name(d)+'</h2><b>'+ep(d,i)+'</b><p>'+t('lock')+'</p><small>'+t('hint')+'</small></div>'
  }else loadPlayer(a,player);
  const pre=new Image();pre.src=art(watchList[(watchList.indexOf(d)+1)%watchList.length])
@@ -368,8 +374,9 @@ function mast(){return '<div class="mast">'+logo+ib('search','find',t('search'))
 function renderPage(){
  const hist=series.filter(rec).sort((a,b)=>rec(b).at-rec(a).at);
  let html=mast();
- if(tab==='explore'){
-  const d=series[0];html+='<div class="hero">'+img(d,'eager')+'<div><small>✦　'+t('spot')+'</small><h1>'+name(d)+'</h1><p>'+story(d)+'</p>'+b('open:'+d.k,ico('play',16,true)+t(rec(d)?'resume':'play'),'','cta')+'</div></div>'+category(filter,'filter')+grid(series.filter(x=>filter<0||x.cat===filter))
+ if(tab==='explore'&&sourceId){html+=channelPage()}
+ else if(tab==='explore'){
+  const d=series[0];html+='<div class="hero">'+img(d,'eager')+'<div><small>✦　'+t('spot')+'</small><h1>'+name(d)+'</h1><p>'+story(d)+'</p>'+b('open:'+d.k,ico('play',16,true)+t(rec(d)?'resume':'play'),'','cta')+'</div></div>'+channelLinks()+category(filter,'filter')+grid(series.filter(x=>filter<0||x.cat===filter))
  }else if(tab==='saved'){
   const ids=lib==='history'?hist:pref[lib==='liked'?'like':'saved'].map(byId).filter(Boolean);
   html+='<h2>'+t('saved')+'</h2><div class="chips">'+['history','later','liked'].map(k=>b('lib:'+k,t(k),'',lib===k?'sel':'')).join('')+'</div>'+grid(ids,lib==='history')
@@ -378,13 +385,21 @@ function renderPage(){
   for(const [k,i,val] of [['history','history',hist.length],['saved','save',pref.saved.length],['language','language',langs[lang].toUpperCase()],['auto','reel',pref.auto?'● ON':'○ OFF']])html+=b(k,ico(i)+t(k)+'<span>'+val+'</span>'+ico('right',16),'','row');
   html+='<p class="empty">'+t('device')+'<br>'+t('trial')+'</p>'
  }
- page.innerHTML=html
+ page.innerHTML=html;
+ if(tab==='explore'&&sourceId){
+  channelContents();
+  $('.channel-tools input').oninput=e=>{sourceQuery=e.target.value;channelContents()};
+  syncURL()
+ }
 }
 function navigate(k,d,i){
+ if(tab==='explore'&&sourceId&&k!=='explore')sourceScroll=page.scrollTop;
  if(sheet.open)close(false);if(tab==='watch'){checkpoint();pause()}
  tab=k;page.hidden=k==='watch';$('#watch').hidden=!page.hidden;renderTabs();
- if(page.hidden){if(d)show(d,i);else if(!active)show(series[0]);else{play();revealEpisode()}}
- else{renderPage();page.scrollTop=0}
+ if(page.hidden){if(d)show(d,i);else if(!active)show(series[0]);else{syncURL();play();revealEpisode()}}
+ else{renderPage();page.scrollTop=k==='explore'&&sourceId?sourceScroll:0;
+  if(k==='explore'&&!sourceId)history.replaceState(null,'',location.pathname+'?lang='+langs[lang])
+ }
 }
 function modal(title,html){
  if(!sheet.open){returnPlay=!!active?.wants;checkpoint();pause()}
@@ -394,19 +409,26 @@ function close(resume=true){document.body.append($('#toast'));sheet.close();if(r
 function episodes(){
  if(desktop.matches)return revealEpisode(true);
  let {d,i}=active;
- modal(name(d),'<p>'+story(d)+'</p><div class="eps">'+episodeButtons(d,i)+'</div>'+(d.e.length>2?'<p>'+t('lock')+'</p>':'')+'<h3>'+t('more')+'</h3>'+grid(watchList.filter(x=>x!==d).slice(0,6)))
+ modal(name(d),'<p>'+story(d)+'</p><div class="eps">'+episodeButtons(d,i)+'</div>'+(locked(2,d)&&d.e.length>2?'<p>'+t('lock')+'</p>':'')+'<h3>'+t('more')+'</h3>'+grid(watchList.filter(x=>x!==d).slice(0,6)))
 }
 function plans(){
  modal(t('plans'),'<p>'+t('lock')+'</p><div class="vip">'+ico('crown',24)+'<h2>VIP · $8.99 / '+t('month')+'</h2><p>'+t('vip')+'</p></div><div class="row">1 '+L('金币','coin','コイン','코인','moneda')+'<span>$0.99</span></div><div class="row">8 '+t('coins')+'<span>$4.99</span></div><p>'+t('trial')+'</p><a class="site" target="_blank" rel="noopener" href="https://promptkami.com/">PromptKami.com ↗</a>')
 }
 function search(){
  modal(t('explore'),'<input type="search" placeholder="'+t('search')+'" maxlength="100"><div id="hits"></div>');
- const field=$('input[type=search]');
+ const field=sheet.querySelector('input[type=search]');
  field.oninput=()=>{
   const q=field.value.toLowerCase().trim(),out=$('#hits');
   if(!q){out.innerHTML=grid(series);return}
   const result=[];
   for(let d of series){
+   if(d.source){
+    const whole=matchesSource(d,q);
+    d.e.forEach((p,i)=>{
+     if(!whole&&!(p[0]+' '+p[4][0]).toLowerCase().includes(q))return;
+     result.push(b('open:'+d.k+':'+i,'<img loading="lazy" alt="" src="'+thumb(d,i)+'"><span><b>'+name(d)+' · '+ep(d,i)+'</b><small>'+esc(channelSources[d.source].name)+' · '+esc(p[4][0])+'</small></span>'+ico('play',17),'','result'))
+    });continue
+   }
    const n=d.e.findIndex(p=>p[2]&&(String(p[2])===q.replace(/^#?0*/,'')||dict[p[2]]?.slice(4,7).join(' ').toLowerCase().includes(q)));
    if(n<0&&![...d.n,...d.s,t(cats[d.cat]),...d.e.map(p=>p[1])].join(' ').toLowerCase().includes(q))continue;
    const i=n>=0?n:last(d),p=d.e[i],label=n>=0&&dict[p[2]]?esc(L(...dict[p[2]].slice(5,7))):name(d);
@@ -427,7 +449,15 @@ document.addEventListener('click',async e=>{
  case 'lib':lib=v;renderPage();break;
  case 'filter':filter=+v;renderPage();break;
  case 'search':search();break;
- case 'open':if(tab==='explore'&&filter>=0&&byId(v).cat===filter){cat=filter;watchList=series.filter(x=>x.cat===cat)}navigate('watch',byId(v),j==null?undefined:+j);break;
+ case 'source':showSource(v);break;
+ case 'view':sourceMode=v;sourceScroll=0;renderPage();page.scrollTop=0;break;
+ case 'open':{
+  const pick=byId(v);
+  if(tab==='explore'&&sourceId&&pick.source===sourceId){cat=-1;watchList=fromSource(sourceId)}
+  else if(tab==='explore'&&filter>=0&&pick.cat===filter){cat=filter;watchList=series.filter(x=>x.cat===cat)}
+  else if(tab==='explore'){cat=-1;watchList=series}
+  navigate('watch',pick,j==null?undefined:+j);break
+ }
  case 'cat':cat=+v;watchList=series.filter(x=>cat<0||x.cat===cat);if(!watchList.includes(d))show(watchList[0]);else{head();a.playing=a.wasMuted=undefined;refresh();updateGuide()}$('#top .sel').scrollIntoView({block:'nearest',inline:'nearest'});break;
  case 'episodes':episodes();break;
  case 'ep':
@@ -481,7 +511,9 @@ async function init(){
    if(Array.isArray(r)&&r.length>=60&&r.every(p=>Array.isArray(p)&&Number.isSafeInteger(p[0])&&/^[-\w]{11}$/.test(p[1])&&Number.isFinite(p[2])&&[0,1].includes(p[3])))rows=r
   }
  }catch{}
- build(rows);let w=qp.get('watch'),ref=indexByBB[Number(w)],d=ref?.[0]||byId(w)||series[0];
+ build(rows);
+ if(Object.hasOwn(channelSources,qp.get('channel')))return showSource(qp.get('channel'),qp.get('view'));
+ let w=qp.get('watch'),ref=indexByBB[Number(w)],d=ref?.[0]||byId(w)||series[0];
  let i=ref?.[1]??(+qp.get('ep')-1);if(!d.e[i])i=last(d);
  navigate('watch',d,i);
 }
