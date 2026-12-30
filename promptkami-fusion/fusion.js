@@ -77,8 +77,62 @@ function head(){
  panel.innerHTML='<div class="info">'+b('episodes','<strong>'+name(d)+ico('right',15)+'</strong><small>'+ep(d,i)+(title?' · '+title:'')+'</small>','','title')+'<div class="tools">'+actionRow()+'</div></div>'+
  (locked(i)?b('plans',ico('lock',17)+t('unlock'),'','unlock'):'<div class="ctrl">'+ib('toggle','play',t('play'))+'<input aria-label="Seek" type="range" min="0" max="'+(item[3]||100)+'" step=".05" value="0"><small>0:00</small>'+ib('audio',muted?'mute':'speak',t('sound'))+ib('episodes','list',t('episodes'))+'</div>')+
  '<div id="guide"></div>';
- $('#desk').innerHTML=logo+'<h1>'+name(d)+'</h1><p>'+story(d)+'</p><div class="dbtn">'+b('episodes',ico('list',17)+t('episodes'))+ib('prev','up',t('prev'))+ib('next','down',t('next'))+'</div><h3>'+t('more')+'</h3><div class="dgrid">'+Array.from({length:3},(_,j)=>watchList[(watchList.indexOf(d)+j+1)%watchList.length]).map(x=>card(x)).join('')+'</div>';
+ renderDesk();
 }
+const desktop=matchMedia('(min-width:900px)'),desk=$('#desk');
+
+// Both layouts use the same episode order, access rules and selection action.
+function episodeButtons(d,i,wide=false){
+ return d.e.map((_,j)=>{
+  const paid=locked(j),current=i===j,price=paid?ico('lock',13)+' $0.99':t('free');
+  if(!wide)return b('ep:'+j,'<b>'+(j+1)+'</b>'+price,ep(d,j),current?'now':'');
+  const title=ep(d,j)+' · '+(paid?t('unlock'):t('free'));
+  const label=d.e.length<=2?ep(d,j).split(' / ')[0]:j+1;
+  return '<button data-a="ep:'+j+'" aria-label="'+esc(title)+'" title="'+esc(title)+'"'+
+   (current?' aria-current="step"':'')+'>'+
+   (current&&!paid?ico('play',12,true):'')+'<b>'+label+'</b>'+
+   (paid?ico('lock',12):'<span>'+t('free')+'</span>')+'</button>'
+ }).join('')
+}
+
+function revealEpisode(focus=false){
+ const current=desk.querySelector('[aria-current]');
+ if(!current||!current.offsetWidth)return;
+ if(focus)current.focus({preventScroll:true});
+ current.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+
+function renderDesk(){
+ listSize.disconnect();
+ if(!desktop.matches||!active){desk.replaceChildren();return}
+ const {d,i}=active,oldList=desk.querySelector('.desk-list');
+ const same=desk.dataset.id===d.k,offset=same&&oldList?oldList.scrollTop:0;
+ const focus=oldList?.contains(document.activeElement);
+ const start=watchList.indexOf(d)+1;
+ const recommendations=watchList.slice(start).concat(watchList.slice(0,start-1)).slice(0,3);
+ desk.dataset.id=d.k;
+ desk.innerHTML='<div class="dbtn">'+logo+ib('prev','up',t('prev'))+ib('next','down',t('next'))+'</div>'+
+  '<h1>'+name(d)+'</h1><p>'+story(d)+'</p>'+
+  '<section class="picker"><h2>'+t('episodes')+' <small>'+chip(d)+'</small></h2>'+
+  '<div class="desk-list'+(d.e.length<=2?' short':'')+'" role="group" aria-label="'+t('episodes')+'">'+
+  episodeButtons(d,i,true)+'</div>'+(d.e.length>2?'<small class="terms">'+t('lock')+'</small>':'')+'</section>'+
+  (recommendations.length?'<section class="related"><h2>'+t('more')+b('explore',t('explore')+ico('right',15))+'</h2>'+
+  '<div class="dgrid">'+recommendations.map(x=>card(x)).join('')+'</div></section>':'');
+ for(const btn of desk.querySelectorAll('.dbtn button'))btn.title=btn.getAttribute('aria-label');
+ if(!same)desk.scrollTop=0;
+ const list=desk.querySelector('.desk-list');
+ list.scrollTop=offset;
+ listSize.observe(list);
+ revealEpisode(focus)
+}
+
+// A shorter desktop window can move the selected episode outside the visible rows.
+const listSize=new ResizeObserver(()=>revealEpisode());
+desktop.addEventListener('change',()=>{
+ if(desktop.matches&&sheet.open&&sheet.querySelector('.eps'))close();
+ renderDesk()
+});
+
 function updateGuide(){
  let a=active;if(!a)return;
  const el=$('#guide');if(!el)return;
@@ -329,7 +383,7 @@ function renderPage(){
 function navigate(k,d,i){
  if(sheet.open)close(false);if(tab==='watch'){checkpoint();pause()}
  tab=k;page.hidden=k==='watch';$('#watch').hidden=!page.hidden;renderTabs();
- if(page.hidden){if(d)show(d,i);else if(!active)show(series[0]);else play()}
+ if(page.hidden){if(d)show(d,i);else if(!active)show(series[0]);else{play();revealEpisode()}}
  else{renderPage();page.scrollTop=0}
 }
 function modal(title,html){
@@ -338,8 +392,9 @@ function modal(title,html){
 }
 function close(resume=true){document.body.append($('#toast'));sheet.close();if(resume&&returnPlay)play()}
 function episodes(){
+ if(desktop.matches)return revealEpisode(true);
  let {d,i}=active;
- modal(name(d),'<p>'+story(d)+'</p><div class="eps">'+d.e.map((p,j)=>b('ep:'+j,'<b>'+(j+1)+'</b>'+(locked(j)?ico('lock',13)+' $0.99':t('free')),ep(d,j),i===j?'now':'')).join('')+'</div>'+(d.e.length>2?'<p>'+t('lock')+'</p>':'')+'<h3>'+t('more')+'</h3>'+grid(watchList.filter(x=>x!==d).slice(0,6)))
+ modal(name(d),'<p>'+story(d)+'</p><div class="eps">'+episodeButtons(d,i)+'</div>'+(d.e.length>2?'<p>'+t('lock')+'</p>':'')+'<h3>'+t('more')+'</h3>'+grid(watchList.filter(x=>x!==d).slice(0,6)))
 }
 function plans(){
  modal(t('plans'),'<p>'+t('lock')+'</p><div class="vip">'+ico('crown',24)+'<h2>VIP · $8.99 / '+t('month')+'</h2><p>'+t('vip')+'</p></div><div class="row">1 '+L('金币','coin','コイン','코인','moneda')+'<span>$0.99</span></div><div class="row">8 '+t('coins')+'<span>$4.99</span></div><p>'+t('trial')+'</p><a class="site" target="_blank" rel="noopener" href="https://promptkami.com/">PromptKami.com ↗</a>')
@@ -375,7 +430,10 @@ document.addEventListener('click',async e=>{
  case 'open':if(tab==='explore'&&filter>=0&&byId(v).cat===filter){cat=filter;watchList=series.filter(x=>x.cat===cat)}navigate('watch',byId(v),j==null?undefined:+j);break;
  case 'cat':cat=+v;watchList=series.filter(x=>cat<0||x.cat===cat);if(!watchList.includes(d))show(watchList[0]);else{head();a.playing=a.wasMuted=undefined;refresh();updateGuide()}$('#top .sel').scrollIntoView({block:'nearest',inline:'nearest'});break;
  case 'episodes':episodes();break;
- case 'ep':close(false);show(d,+v);break;
+ case 'ep':
+  if(sheet.open)close(false);
+  else if(+v===a.i)return;
+  show(d,+v);break;
  
  case 'toggle':toggle();break;
  case 'retry':show(d,a.i);break;
@@ -400,7 +458,14 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('keydown',e=>{
  if(sheet.open||tab!=='watch'||e.target.matches('input,textarea')||!active)return;
- const k=e.key;if(k.startsWith('Arrow')){e.preventDefault();go(['ArrowDown','ArrowUp'].includes(k)?'y':'x',['ArrowUp','ArrowLeft'].includes(k)?-1:1)}
+ const k=e.key;
+ if(e.target.closest('.desk-list')&&k.startsWith('Arrow')){
+  e.preventDefault();
+  const list=e.target.parentElement,cols=getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-cols,ArrowDown:cols}[k];
+  list.children[Array.from(list.children).indexOf(e.target)+delta]?.focus();return
+ }
+ if(k.startsWith('Arrow')){e.preventDefault();go(['ArrowDown','ArrowUp'].includes(k)?'y':'x',['ArrowUp','ArrowLeft'].includes(k)?-1:1)}
  if(k===' '&&!e.target.matches('button')){e.preventDefault();toggle()}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();pause();clearDrag()}else if(active?.wants)play()});

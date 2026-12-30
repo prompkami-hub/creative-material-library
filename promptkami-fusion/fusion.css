@@ -87,15 +87,49 @@ h2{font-size:22px;letter-spacing:-.02em}#page>h2{margin:16px 0}
 @media(max-height:710px){:root{--nav:calc(49px + var(--bot))}#top{min-height:40px}#top .chips{padding:0}#guide{min-height:18px}#guide a,#guide button{min-height:20px}.title strong{font-size:15px}#guide a{line-height:22px}.ctrl{margin-top:-4px}.info{margin-bottom:-3px}}
 @media(min-width:720px){#stage{max-width:520px}#page .grid{grid-template-columns:repeat(5,minmax(0,1fr))}#page{padding-inline:30px}.hero{text-align:left;margin-inline:-30px}.hero img{width:68%;left:auto;object-position:50% 33%}.hero:after{background:linear-gradient(92deg,#100f13 32%,transparent 75%),linear-gradient(transparent 60%,#100f13)}.hero>div{padding:40px;width:52%}.hero p{margin:15px 0 24px}}
 @media(min-width:900px){
- #app{grid-template-columns:84px minmax(0,1fr);grid-template-rows:1fr;gap:12px;padding:18px}
+ #app{grid-template-columns:84px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:12px;padding:18px}
  #tabs{grid-column:1;grid-row:1;flex-direction:column;border:none;background:none;justify-content:center;gap:12px}
  #tabs button{flex:none;min-height:72px;gap:7px;font-size:13px;border-radius:16px}
  #tabs .active{background:#ff725a14}#tabs .active:before{display:none}#tabs button:hover,.row:hover,.dbtn button:hover{background:#ffffff12}
  #wash{display:block;filter:blur(72px);opacity:.18;background-size:cover;transform:scale(1.08)}
- #watch{gap:clamp(32px,5vw,95px);align-items:center}
+ #watch{min-height:0;gap:clamp(25px,4vw,68px);align-items:center}
  #stage{height:100%;width:min(50dvh,46%);min-width:355px;border-radius:23px;box-shadow:0 20px 80px #0006}
- #desk{display:block;width:38%;max-height:100%;overflow:auto}#desk h1{font-size:clamp(32px,4vw,56px);margin-top:5vh}#desk p{margin-inline:0;line-height:1.7}
- .dbtn{gap:10px;margin:20px 0 4vh}.dbtn button{background:#ffffff12;border-radius:22px}.dbtn button:first-child{padding:0 22px;background:#ff614d}
- #page{border-radius:20px;background:#100f13e8}.dgrid .tile{aspect-ratio:.8}#sheet{margin:auto;top:0;bottom:0;border-radius:22px}
+ #desk{display:block;width:42%;max-width:446px;max-height:100%;padding:6px 8px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+ #desk h1{font-size:clamp(32px,min(4vw,5.3dvh),48px);margin:clamp(14px,3dvh,32px) 0 10px;overflow-wrap:anywhere;text-wrap:balance}
+ #desk p{margin:0 0 clamp(16px,3dvh,32px);line-height:1.65;color:#ddd4d2}
+ #desk h2{font-size:18px;display:flex;align-items:center;gap:10px;letter-spacing:0}
+ #desk h2 small{color:#c4bbbf;font-size:13px;font-weight:400}
+ .dbtn{gap:9px}
+ .dbtn button{background:#ffffff0b;box-shadow:inset 0 0 0 1px #ffffff1f;border-radius:50%}
+ .dbtn button:hover{color:#ffb3a2}
+ .picker h2{margin-bottom:12px}
+ .desk-list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;max-height:clamp(146px,calc(100dvh - 518px),360px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff36 transparent;font-variant-numeric:tabular-nums}
+ .desk-list button{min-width:0;position:relative;background:#ffffff0e;box-shadow:inset 0 0 0 1px #ffffff09;border-radius:10px;min-height:44px;color:#eee9e7;gap:4px}
+ .desk-list button:hover{background:#ffffff1c}
+ .desk-list button[aria-current]{color:#ff947a;box-shadow:inset 0 0 0 1.5px #ff755f;background:linear-gradient(115deg,#ff754436,#ff514221)}
+ .desk-list b{font-weight:600;font-size:16px}
+ .desk-list button>svg:last-child{position:absolute;top:4px;right:4px;color:#ceb495}
+ .desk-list button>span{font-size:12px;color:#dbcec9}
+ .desk-list:not(.short) button>span{display:none}
+ .desk-list.short{grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr));gap:10px}
+ .desk-list.short button{justify-content:flex-start;padding:0 15px;gap:7px;min-height:54px}
+ .desk-list.short button span{margin-left:auto}
+ .desk-list.short [aria-current] span{color:#ffb09a}
+ .terms{display:block;margin-top:10px;color:#cabfc2}
+ .related{margin-top:clamp(18px,3.3dvh,34px);padding-top:clamp(10px,1.7dvh,18px);border-top:1px solid #ffffff1c}
+ .related h2 button{margin-left:auto;font-size:13px;font-weight:400;gap:2px;color:#c8bec1}
+ .related h2 button:hover{color:#ff947a}
+ .dgrid{margin:7px 0 0;gap:12px}
+ .dgrid .tile{aspect-ratio:.85}
+ .dgrid .tile img{transition:transform .2s}
+ .dgrid .card:hover strong{color:#ffad94}
+ .dgrid .card:hover img{transform:scale(1.05)}
+ /* Keep the full recommendations row in view alongside long episode lists. */
+ #desk:has(.desk-list button:nth-child(7)) h1{font-size:clamp(30px,4.5dvh,40px);margin:12px 0 6px}
+ #desk:has(.desk-list button:nth-child(7)) p{margin-bottom:16px}
+ #desk:has(.desk-list button:nth-child(7)) .related{margin-top:18px;padding-top:8px}
+ #desk:has(.desk-list button:nth-child(7)) .tile{aspect-ratio:1.04}
+ #desk:has(.desk-list button:nth-child(7)) .dgrid{margin-top:4px}
+ #page{border-radius:20px;background:#100f13e8}#sheet{margin:auto;top:0;bottom:0;border-radius:22px}
 }
 @media(max-height:500px){#stage{grid-template-rows:minmax(0,1fr)}#top{display:none}#panel{position:absolute;bottom:0;left:0;right:0;opacity:.94}#viewport:has(.youtube){margin-bottom:102px}#guide{display:none}.title{padding-block:0}.ctrl{margin-block:-6px}#app{--nav:42px}#tabs button{gap:1px}}
