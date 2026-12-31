@@ -1,0 +1,20 @@
+name: Sync creative library to 99 items
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-99.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename snapshot to index and remove this workflow
+        run: |
+          git mv -f creative-material-library.html index.html
+          git rm -f .github/workflows/sync-99.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync creative library to 99 items"
+          git push
