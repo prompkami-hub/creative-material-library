@@ -1,0 +1,25 @@
+name: Temporary rename to index (118)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/tmp-rename-118.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename uploaded file to index.html and self-delete
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git mv -f creative-material-library.html index.html
+          git rm -f .github/workflows/tmp-rename-118.yml
+          git commit -m "Publish creative material library (118 entries) as index.html"
+          git push
