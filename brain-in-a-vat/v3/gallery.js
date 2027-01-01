@@ -1,8 +1,14 @@
 const shots=[[261.98, "放电击倒", "布道者七型用一道闪电击倒对手。"], [154.99, "双三", "赌怪核心掷出一对三，触发增伤。"], [314.28, "施加中毒", "摇篮曲二型在本轮追加中毒层数。"], [359.93, "制式齐射", "不动一型打出三次 45，敌人从 242 点生命降至 107 点。"], [436.05, "两仪分光", "把手中的一张牌拆成两张。"], [463.35, "棱镜合光", "三张牌合为「微光弹幕壁·协议」。"], [576.2, "过热的代价", "我方还剩 15 点生命，界面提示出牌要扣 14 点。"], [583.25, "战后选牌", "选一张牌加入牌组，或者跳过这次奖励。"]];
 const $=q=>document.querySelector(q), all=q=>Array.from(document.querySelectorAll(q))
 const vid=$('video'),play=$('#play'),fail=$('.failed'),zoom=$('#zoom'),modal=$('dialog'),thumbs=$('#thumbs')
-const movies=[{name:'实机预告',len:'00:44',file:'trailer',poster:'poster'},{name:'十分钟实机',len:'10:00',file:'gameplay',poster:'workbench'}]
-const media=movies.concat(shots.map((item,i)=>({name:item[1],poster:'shot'+i,desc:item[2]})))
+const movies=[{name:'卡牌与剧情',len:'00:35',file:'cards-story',poster:'cards'},{name:'实机预告',len:'00:44',file:'trailer',poster:'poster'},{name:'十分钟实机',len:'10:00',file:'gameplay',poster:'workbench'}]
+const extras=[
+ {poster:'station',name:'森下检查站',desc:'机兵的掌心亮起了读卡器。'},
+ {poster:'voice0',name:'加利亚诺的小弟',desc:'《接入》人物片段'},
+ {poster:'voice1',name:'交接护卫',desc:'《接入》人物片段'},
+ {poster:'voice2',name:'地方议员',desc:'《接入》人物片段'}
+]
+const media=movies.concat(extras[0],shots.map((item,i)=>({name:item[1],poster:'shot'+i,desc:item[2]})),extras.slice(1))
 const times=[[0,'工作台'],[15,'野改恒温器'],[135,'赌怪核心'],[215,'布道者七型'],[285,'摇篮曲二型'],[330,'不动一型'],[375,'两仪分光'],[445,'棱镜合光'],[500,'狂暴核心'],[575.3,'最后一手'],[581,'战后奖励']]
 let idx=0,releaseStream=null
 function loadImage(src,label){
@@ -23,13 +29,13 @@ function show(i){
  vid.controls=false
  zoom.hidden=movie
  fail.hidden=true
- $('#chapters').hidden=idx!==1
- const url=idx===1?'watch.html':'assets/'+(movie?m.file+'.mp4':m.poster+'.jpg')
+ $('#chapters').hidden=idx!==2
+ const url=idx===2?'watch.html':'assets/'+(movie?m.file+'.mp4':m.poster+'.jpg')
  $('#source').href=url
  $('#source').textContent=movie?'单独播放 ↗':'查看原图 ↗'
  if(movie){
    vid.poster='assets/'+m.poster+'.jpg'
-   if(idx===1){vid.removeAttribute('src');vid.load()}
+   if(idx===2){vid.removeAttribute('src');vid.load()}
    else if(vid.getAttribute('src')!==url || vid.error){vid.src=url;vid.load()}
    else if(vid.readyState)vid.currentTime=0
    vid.setAttribute('aria-label',m.name)
@@ -47,14 +53,14 @@ function show(i){
  $('.slider i').style.marginLeft=idx*71/(media.length-1)+'%'
 }
 function error(){
- if(idx>1)return
+ if(idx>2)return
  play.hidden=true
  vid.controls=false
  fail.hidden=false
 }
 function start(t){
  vid.onloadedmetadata=null
- if(idx===1&&!releaseStream)releaseStream=mountGameplay(vid,t||0,error)
+ if(idx===2&&!releaseStream)releaseStream=mountGameplay(vid,t||0,error)
  if(typeof t==='number'){
    if(vid.readyState)vid.currentTime=t
    else vid.onloadedmetadata=()=>{vid.onloadedmetadata=null;vid.currentTime=t}
@@ -64,7 +70,8 @@ function start(t){
  vid.play().catch(e=>{if(e.name!=='AbortError')error()})
 }
 function go(t){
- if(idx!==1)show(1)
+ if(location.hash==='#cards'||location.hash==='#story')location.hash='media'
+ if(idx!==2)show(2)
  start(t)
  $('.stage').scrollIntoView({block:'nearest'})
 }
@@ -88,9 +95,10 @@ times.forEach(([t,label])=>{
  b.onclick=()=>go(t)
  $('#chapters div').append(b)
 })
-vid.ontimeupdate=()=>{if(idx===1)all('#chapters button').forEach((b,i)=>b.classList.toggle('current',vid.currentTime>=times[i][0]&&(!times[i+1]||vid.currentTime<times[i+1][0])))}
-$('#short').onclick=()=>show(0)
-$('#long').onclick=()=>show(1)
+vid.ontimeupdate=()=>{if(idx===2)all('#chapters button').forEach((b,i)=>b.classList.toggle('current',vid.currentTime>=times[i][0]&&(!times[i+1]||vid.currentTime<times[i+1][0])))}
+$('#feature').onclick=()=>show(0)
+$('#short').onclick=()=>show(1)
+$('#long').onclick=()=>show(2)
 all('[data-time]').forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.dataset.time)})
 $('#next').onclick=()=>show(idx+1)
 $('#prev').onclick=()=>show(idx-1)
@@ -143,4 +151,5 @@ all('.mechanics button').forEach((b,i)=>b.onclick=()=>demo(i))
 $('#motion').onclick=()=>{running=!running;demo(ex)}
 window.addEventListener('pagehide',()=>vid.pause())
 show(0);demo(0)
+window.addEventListener('hashchange',()=>{if(['#cards','#story','#about','#shots','#gif','#early'].includes(location.hash))vid.pause()})
 
